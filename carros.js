@@ -17,7 +17,7 @@ const TABLA_REGLA_20 = {
 // Si quieres afinar un carro o agregar uno nuevo, solo edita aquí
 // =========================================================
 const GRUPOS_CARROS = [
-    { id: 'grub',   nombre: 'Grub (Bala 2 - Base)',                 offset70:  0.22 },
+    { id: 'grub',   nombre: 'Grub (Bala 2 - Base)',                 offset70:  0.33 },
     { id: 'turtle', nombre: 'Turtle / Armor / A.Sate (0.00)',       offset70: -0.06 },
     { id: 'boomer', nombre: 'Boomer / JD / Ice / Knight (-0.25)',   offset70: -0.31 },
     { id: 'aduka',  nombre: 'Lightning / Aduka / Kalssidon (-0.20)',offset70: -0.26 },
