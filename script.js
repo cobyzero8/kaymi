@@ -95,15 +95,28 @@ document.addEventListener('DOMContentLoaded', () => {
         circle.setAttribute('fill', specialIndices.includes(i) ? '#ef4444' : (blueIndices.includes(i) ? '#3b82f6' : '#ffffff'));
         nodesGroup.appendChild(circle);
 
+        const tx = centerX + Math.cos(angle) * labelRadius;
+        const ty = centerY + Math.sin(angle) * labelRadius;
+
+        // Fondo oscuro pequeño para que la línea punteada no tache el 0.2 ni otros números
+        const bgRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        bgRect.setAttribute('x', tx - 14);
+        bgRect.setAttribute('y', ty - 6);
+        bgRect.setAttribute('width', '28');
+        bgRect.setAttribute('height', '12');
+        bgRect.setAttribute('rx', '3');
+        bgRect.setAttribute('fill', '#030712');
+        nodesGroup.appendChild(bgRect);
+
         const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-        text.setAttribute('x', centerX + Math.cos(angle) * labelRadius);
-        text.setAttribute('y', centerY + Math.sin(angle) * labelRadius);
+        text.setAttribute('x', tx);
+        text.setAttribute('y', ty);
         text.setAttribute('text-anchor', 'middle');
         text.setAttribute('dominant-baseline', 'central');
-        text.setAttribute('font-size', '8.5');
-        text.setAttribute('font-weight', '500');
+        text.setAttribute('font-size', '9');
+        text.setAttribute('font-weight', '700');
         text.setAttribute('font-family', 'Orbitron');
-        text.setAttribute('opacity', '0.75');
+        text.setAttribute('opacity', '0.92');
         text.setAttribute('fill', specialIndices.includes(i) ? '#f87171' : (blueIndices.includes(i) ? '#60a5fa' : '#94a3b8'));
         text.textContent = FACTORES_VIENTO[i];
         nodesGroup.appendChild(text);
@@ -151,7 +164,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const distValue = parseInt(distanciaInput.value);
         const carroActual = GRUPOS_CARROS.find(c => c.id === carGroupSelect.value) || GRUPOS_CARROS[0];
         const carOffset = carroActual.offset70;
-        // Corregido: solo la mitad izquierda (roja = CONTRA) resta
         const decrementGroup = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
 
         let isContra = null;
@@ -215,7 +227,9 @@ document.addEventListener('DOMContentLoaded', () => {
         windArrow.style.display = 'none';
         windCenter.style.display = 'none';
         for (let i = 0; i < numCheckboxes; i++) {
-            document.getElementById(`node-${i}`).setAttribute('r', '6.5');
+            const node = document.getElementById(`node-${i}`);
+            node.setAttribute('r', '6.5');
+            node.setAttribute('fill', specialIndices.includes(i) ? '#ef4444' : (blueIndices.includes(i) ? '#3b82f6' : '#ffffff'));
         }
         calculateResult();
     });
