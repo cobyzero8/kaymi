@@ -3,80 +3,28 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Regla Virtual Dual 0-20 / 20-0 - GunBound</title>
+    <title>Regla Dual 0-20 / 20-0</title>
     <style>
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
         }
-        body {
-            font-family: Arial, sans-serif;
-            background: #1e293b;
-            color: #fff;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding: 16px;
-            user-select: none;
-        }
-        .panel {
-            background: #0f172a;
-            border: 1px solid #38bdf8;
-            border-radius: 10px;
-            padding: 12px 16px;
-            margin-bottom: 16px;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 14px;
-            align-items: center;
-            justify-content: center;
+        html, body {
             width: 100%;
-            max-width: 1200px;
+            height: 100%;
+            background: transparent;
+            overflow: hidden;
         }
-        .control-group {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 13px;
-        }
-        input[type="range"] {
-            cursor: pointer;
-        }
-        button {
-            background: #0284c7;
-            color: #fff;
-            border: none;
-            padding: 6px 12px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-weight: bold;
-            font-size: 12px;
-        }
-        button:hover {
-            background: #0369a1;
-        }
-        .ruler-stage {
-            width: 100%;
-            display: flex;
-            justify-content: center;
-            overflow-x: auto;
-            padding: 20px 0;
-        }
-        /* Regla Dual Transparente */
         .ruler-box {
             position: relative;
-            width: 1000px;
-            height: 110px;
-            background: rgba(15, 23, 42, 0.25);
+            width: 100vw;
+            height: 100vh;
             border-top: 2px solid #ef4444;
             border-bottom: 2px solid #38bdf8;
-            border-left: 2px solid #facc15;
-            border-right: 2px solid #facc15;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            flex-shrink: 0;
         }
         .grid-lines {
             position: absolute;
@@ -91,15 +39,15 @@
             top: 0;
             height: 100%;
             width: 1px;
-            background: rgba(239, 68, 68, 0.75);
+            background: rgba(239, 68, 68, 0.85);
         }
         .tick-line.major {
-            width: 2px;
+            width: 2.5px;
             background: rgba(250, 204, 21, 0.95);
         }
         .tick-line.half {
-            background: rgba(56, 189, 248, 0.8);
-            width: 1.5px;
+            width: 2px;
+            background: rgba(56, 189, 248, 0.9);
         }
         .scale-row {
             position: relative;
@@ -110,168 +58,89 @@
         .num-label {
             position: absolute;
             transform: translateX(-50%);
+            font-family: Arial, sans-serif;
             font-size: 13px;
             font-weight: bold;
             padding: 1px 4px;
             border-radius: 3px;
-            text-shadow: 0 1px 2px #000;
+            background: rgba(0, 0, 0, 0.7);
         }
         .top-row .num-label {
             top: 4px;
             color: #fca5a5;
-            background: rgba(0, 0, 0, 0.55);
         }
         .bottom-row .num-label {
             bottom: 4px;
             color: #7dd3fc;
-            background: rgba(0, 0, 0, 0.55);
         }
         .power-guides {
             position: relative;
             width: 100%;
-            height: 24px;
-            display: flex;
-            align-items: center;
+            height: 22px;
             z-index: 2;
         }
         .power-label {
             position: absolute;
             transform: translateX(-50%);
+            font-family: Arial, sans-serif;
             font-size: 11px;
             font-weight: bold;
             color: #facc15;
-            background: rgba(0, 0, 0, 0.7);
+            background: rgba(0, 0, 0, 0.8);
             padding: 1px 5px;
             border-radius: 4px;
-        }
-        .hint {
-            font-size: 12px;
-            color: #94a3b8;
-            text-align: center;
-            max-width: 800px;
-            line-height: 1.5;
         }
     </style>
 </head>
 <body>
-
-    <div class="panel">
-        <div class="control-group">
-            <label for="widthRange"><b>Ancho (px):</b> <span id="widthVal">1000</span></label>
-            <input type="range" id="widthRange" min="300" max="1920" value="1000">
-            <button onclick="adjustWidth(-10)">-10</button>
-            <button onclick="adjustWidth(10)">+10</button>
-        </div>
-        <div class="control-group">
-            <label for="heightRange"><b>Alto (px):</b> <span id="heightVal">110</span></label>
-            <input type="range" id="heightRange" min="70" max="500" value="110">
-        </div>
-        <div class="control-group">
-            <label for="opacityRange"><b>Transparencia:</b> <span id="opVal">25%</span></label>
-            <input type="range" id="opacityRange" min="0" max="90" value="25">
-        </div>
+    <div class="ruler-box">
+        <div class="grid-lines" id="gridLines"></div>
+        <div class="scale-row top-row" id="topRow"></div>
+        <div class="power-guides" id="powerGuides"></div>
+        <div class="scale-row bottom-row" id="bottomRow"></div>
     </div>
-
-    <div class="ruler-stage">
-        <div class="ruler-box" id="rulerBox">
-            <div class="grid-lines" id="gridLines"></div>
-            <div class="scale-row top-row" id="topRow"></div>
-            <div class="power-guides" id="powerGuides"></div>
-            <div class="scale-row bottom-row" id="bottomRow"></div>
-        </div>
-    </div>
-
-    <p class="hint">
-        <b>Arriba (0 → 20):</b> Mide cuando disparas hacia la <b>DERECHA</b>.<br>
-        <b>Abajo (20 → 0):</b> Mide cuando disparas hacia la <b>IZQUIERDA</b>.<br>
-        <b>Centro (amarillo):</b> Marcas rápidas de barra (<b>1/4</b> = 5, <b>1/2</b> = 10, <b>3/4</b> = 15, <b>SD</b> = 20).<br>
-        Tip: Abre esta ventana en modo reducido o con la extensión <i>Always on Top</i> para dejarla encima del juego.
-    </p>
 
     <script>
-        const rulerBox = document.getElementById('rulerBox');
         const gridLines = document.getElementById('gridLines');
         const topRow = document.getElementById('topRow');
         const bottomRow = document.getElementById('bottomRow');
         const powerGuides = document.getElementById('powerGuides');
 
-        const widthRange = document.getElementById('widthRange');
-        const heightRange = document.getElementById('heightRange');
-        const opacityRange = document.getElementById('opacityRange');
+        for (let i = 0; i <= 20; i++) {
+            const pct = (i / 20) * 100;
 
-        function buildRuler() {
-            gridLines.innerHTML = '';
-            topRow.innerHTML = '';
-            bottomRow.innerHTML = '';
-            powerGuides.innerHTML = '';
+            const line = document.createElement('div');
+            line.className = 'tick-line';
+            if (i === 0 || i === 10 || i === 20) line.classList.add('major');
+            else if (i === 5 || i === 15) line.classList.add('half');
+            line.style.left = pct + '%';
+            gridLines.appendChild(line);
 
-            for (let i = 0; i <= 20; i++) {
-                const pct = (i / 20) * 100;
+            const topNum = document.createElement('div');
+            topNum.className = 'num-label';
+            topNum.style.left = pct + '%';
+            topNum.textContent = i;
+            topRow.appendChild(topNum);
 
-                // Línea vertical
-                const line = document.createElement('div');
-                line.className = 'tick-line';
-                if (i === 0 || i === 10 || i === 20) line.classList.add('major');
-                else if (i === 5 || i === 15) line.classList.add('half');
-                line.style.left = pct + '%';
-                gridLines.appendChild(line);
-
-                // Número superior (0 -> 20)
-                const topNum = document.createElement('div');
-                topNum.className = 'num-label';
-                topNum.style.left = pct + '%';
-                topNum.textContent = i;
-                topRow.appendChild(topNum);
-
-                // Número inferior (20 -> 0)
-                const botNum = document.createElement('div');
-                botNum.className = 'num-label';
-                botNum.style.left = pct + '%';
-                botNum.textContent = 20 - i;
-                bottomRow.appendChild(botNum);
-            }
-
-            // Guías de fracción de pantalla / barra
-            const fracs = [
-                { pos: 5, text: '1/4' },
-                { pos: 10, text: '1/2' },
-                { pos: 15, text: '3/4' },
-                { pos: 20, text: 'SD' }
-            ];
-            fracs.forEach(f => {
-                const lbl = document.createElement('div');
-                lbl.className = 'power-label';
-                lbl.style.left = (f.pos / 20) * 100 + '%';
-                lbl.textContent = f.text;
-                powerGuides.appendChild(lbl);
-            });
+            const botNum = document.createElement('div');
+            botNum.className = 'num-label';
+            botNum.style.left = pct + '%';
+            botNum.textContent = 20 - i;
+            bottomRow.appendChild(botNum);
         }
 
-        function adjustWidth(delta) {
-            let val = parseInt(widthRange.value) + delta;
-            val = Math.max(300, Math.min(1920, val));
-            widthRange.value = val;
-            updateStyle();
-        }
-
-        function updateStyle() {
-            const w = widthRange.value;
-            const h = heightRange.value;
-            const op = opacityRange.value / 100;
-            rulerBox.style.width = w + 'px';
-            rulerBox.style.height = h + 'px';
-            rulerBox.style.background = `rgba(15, 23, 42, ${op})`;
-            document.getElementById('widthVal').textContent = w;
-            document.getElementById('heightVal').textContent = h;
-            document.getElementById('opVal').textContent = opacityRange.value + '%';
-        }
-
-        widthRange.addEventListener('input', updateStyle);
-        heightRange.addEventListener('input', updateStyle);
-        opacityRange.addEventListener('input', updateStyle);
-
-        buildRuler();
-        updateStyle();
+        [
+            { pos: 5, text: '1/4' },
+            { pos: 10, text: '1/2' },
+            { pos: 15, text: '3/4' },
+            { pos: 20, text: 'SD' }
+        ].forEach(f => {
+            const lbl = document.createElement('div');
+            lbl.className = 'power-label';
+            lbl.style.left = (f.pos / 20) * 100 + '%';
+            lbl.textContent = f.text;
+            powerGuides.appendChild(lbl);
+        });
     </script>
 </body>
 </html>
