@@ -13,19 +13,19 @@ const TABLA_REGLA_20 = {
 };
 
 // =========================================================
-// GRUPOS DE CARROS (Basado en hoja AJUST + Grub)
+// GRUPOS DE CARROS (Basado en hoja AJUST + Grub calibrado)
 // Si quieres afinar un carro o agregar uno nuevo, solo edita aquí
 // =========================================================
 const GRUPOS_CARROS = [
-    { id: 'grub',   nombre: 'Grub (Bala 2 - Base)',            offset70:  0.00 },
-    { id: 'turtle', nombre: 'Turtle / Armor / A.Sate (0.00)',  offset70: -0.06 },
-    { id: 'boomer', nombre: 'Boomer / JD / Ice / Knight (-0.25)', offset70: -0.31 },
-    { id: 'aduka',  nombre: 'Lightning / Aduka / Kalssidon (-0.20)', offset70: -0.26 },
-    { id: 'mage',   nombre: 'Mage (-0.10)',                    offset70: -0.16 },
-    { id: 'nak',    nombre: 'Nak (+0.30)',                     offset70:  0.24 },
-    { id: 'raon',   nombre: 'Raon (+0.10)',                    offset70:  0.04 },
-    { id: 'jfrog',  nombre: 'J. Frog (-0.55)',                 offset70: -0.61 },
-    { id: 'triko',  nombre: 'Triko S1 (+0.12)',                offset70:  0.06 }
+    { id: 'grub',   nombre: 'Grub (Bala 2 - Base)',                 offset70:  0.22 },
+    { id: 'turtle', nombre: 'Turtle / Armor / A.Sate (0.00)',       offset70: -0.06 },
+    { id: 'boomer', nombre: 'Boomer / JD / Ice / Knight (-0.25)',   offset70: -0.31 },
+    { id: 'aduka',  nombre: 'Lightning / Aduka / Kalssidon (-0.20)',offset70: -0.26 },
+    { id: 'mage',   nombre: 'Mage (-0.10)',                         offset70: -0.16 },
+    { id: 'nak',    nombre: 'Nak (+0.30)',                          offset70:  0.24 },
+    { id: 'raon',   nombre: 'Raon (+0.10)',                         offset70:  0.04 },
+    { id: 'jfrog',  nombre: 'J. Frog (-0.55)',                      offset70: -0.61 },
+    { id: 'triko',  nombre: 'Triko S1 (+0.12)',                     offset70:  0.06 }
 ];
 
 // =========================================================
