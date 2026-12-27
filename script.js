@@ -1,6 +1,5 @@
 document.addEventListener('DOMContentLoaded', () => {
-
-    // 1. PANTALLA ENCENDIDA (Wake Lock API)
+    // 1. Wake Lock para mantener la pantalla encendida en el Redmi Note 13 Pro
     let wakeLock = null;
     async function requestWakeLock() {
         try {
@@ -11,198 +10,212 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (err) {}
     }
     requestWakeLock();
-
-    document.addEventListener('visibilitychange', async () => {
-        if (wakeLock !== null && document.visibilityState === 'visible') {
-            await requestWakeLock();
-        }
+    document.addEventListener('visibilitychange', () => {
+        if (wakeLock !== null && document.visibilityState === 'visible') requestWakeLock();
     });
 
-    // 2. TABLA REGLA DE 20
-    const tablaRegla20 = {
-        1: 0.31, 2: 0.57, 3: 0.83, 4: 1.09, 5: 1.35,
-        6: 1.46, 7: 1.57, 8: 1.68, 9: 1.79, 10: 1.90,
-        11: 1.98, 12: 2.06, 13: 2.14, 14: 2.22, 15: 2.30,
-        16: 2.38, 17: 2.46, 18: 2.54, 19: 2.62, 20: 2.70,
-        21: 2.76, 22: 2.82, 23: 2.88, 24: 2.94, 25: 3.00,
-        26: 3.06, 27: 3.12, 28: 3.18, 29: 3.24, 30: 3.00,
-        31: 3.36, 32: 3.42, 33: 3.48, 34: 3.54, 35: 3.60,
-        36: 3.66, 37: 3.72, 38: 3.78, 39: 3.84, 40: 3.90
-    };
-
-    // 3. CANVAS PROPORCIONAL Y RESPONSIVE AUTOMÁTICO
-    const canvas = document.getElementById('windCanvas');
-    const ctx = canvas.getContext('2d');
+    // 2. Referencias al DOM
+    const svg = document.getElementById('windSvg');
+    const originalCrossLines = document.getElementById('originalCrossLines');
+    const clockTicks = document.getElementById('clockTicks');
+    const nodesGroup = document.getElementById('nodesGroup');
+    const windArrow = document.getElementById('windArrow');
+    const windCenter = document.getElementById('windCenter');
     const vientoInput = document.getElementById('viento');
     const distanciaInput = document.getElementById('distancia');
+    const carGroupSelect = document.getElementById('carGroup');
     const resetButton = document.getElementById('reset-button');
 
-    const numCheckboxes = 32;
-    const checkboxValues = [
-        0.2, 0.1, 0.1, 0.18, 0.28, 0.45, 0.5, 0.6,
-        0.67, 0.65, 0.6, 0.6, 0.6, 0.55, 0.5, 0.25,
-        0.2, 0.15, 0.5, 0.15, 0.25, 0.35, 0.5, 0.6,
-        0.68, 0.7, 0.7, 0.7, 0.68, 0.6, 0.5, 0.35
-    ];
+    // 3. Cargar dinámicamente los grupos desde carros.js
+    GRUPOS_CARROS.forEach((carro, idx) => {
+        const opt = document.createElement('option');
+        opt.value = carro.id;
+        opt.textContent = carro.nombre;
+        if (idx === 0) opt.selected = true;
+        carGroupSelect.appendChild(opt);
+    });
 
+    // 4. Configuración del Reloj SVG (12 horas + 32 nodos)
+    const centerX = 180, centerY = 180, radius = 138, labelRadius = 160;
+    const numCheckboxes = FACTORES_VIENTO.length;
     const specialIndices = [0, 4, 8, 12, 16, 20, 24, 28];
     const blueIndices = [1, 18];
-
     let selectedIndex = -1;
-    let currentAngle = -Math.PI / 2;
 
-    // Dimensionar canvas dinámicamente según la pantalla
-    function resizeCanvas() {
-        const wrapper = canvas.parentElement;
-        const size = wrapper.clientWidth || 300;
-        canvas.width = size;
-        canvas.height = size;
-        drawHUD();
+    function drawOriginalLine(idx1, idx2) {
+        const a1 = -Math.PI / 2 - (idx1 / numCheckboxes) * 2 * Math.PI;
+        const a2 = -Math.PI / 2 - (idx2 / numCheckboxes) * 2 * Math.PI;
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', centerX + Math.cos(a1) * radius);
+        line.setAttribute('y1', centerY + Math.sin(a1) * radius);
+        line.setAttribute('x2', centerX + Math.cos(a2) * radius);
+        line.setAttribute('y2', centerY + Math.sin(a2) * radius);
+        line.setAttribute('stroke', 'rgba(255, 255, 255, 0.14)');
+        line.setAttribute('stroke-width', '1.5');
+        originalCrossLines.appendChild(line);
+    }
+    drawOriginalLine(0, 16);
+    drawOriginalLine(4, 20);
+    drawOriginalLine(8, 24);
+    drawOriginalLine(12, 28);
+
+    for (let i = 0; i < 12; i++) {
+        const angle = (i * 30 - 90) * Math.PI / 180;
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', centerX + (radius - 18) * Math.cos(angle));
+        line.setAttribute('y1', centerY + (radius - 18) * Math.sin(angle));
+        line.setAttribute('x2', centerX + radius * Math.cos(angle));
+        line.setAttribute('y2', centerY + radius * Math.sin(angle));
+        line.setAttribute('stroke', '#22c55e');
+        line.setAttribute('stroke-width', i % 3 === 0 ? '4.5' : '2.8');
+        clockTicks.appendChild(line);
+
+        const hourNum = i === 0 ? 12 : i;
+        const hText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        hText.setAttribute('x', centerX + (radius - 32) * Math.cos(angle));
+        hText.setAttribute('y', centerY + (radius - 32) * Math.sin(angle));
+        hText.setAttribute('text-anchor', 'middle');
+        hText.setAttribute('dominant-baseline', 'central');
+        hText.setAttribute('font-size', '12');
+        hText.setAttribute('font-weight', 'bold');
+        hText.setAttribute('fill', '#e2e8f0');
+        hText.textContent = hourNum;
+        clockTicks.appendChild(hText);
     }
 
-    function drawHUD() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (let i = 0; i < numCheckboxes; i++) {
+        const angle = -Math.PI / 2 - (i / numCheckboxes) * 2 * Math.PI;
+        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        circle.setAttribute('cx', centerX + Math.cos(angle) * radius);
+        circle.setAttribute('cy', centerY + Math.sin(angle) * radius);
+        circle.setAttribute('r', '6.5');
+        circle.setAttribute('stroke', '#030712');
+        circle.setAttribute('stroke-width', '1.5');
+        circle.setAttribute('id', `node-${i}`);
+        circle.setAttribute('fill', specialIndices.includes(i) ? '#ef4444' : (blueIndices.includes(i) ? '#3b82f6' : '#ffffff'));
+        nodesGroup.appendChild(circle);
 
-        const centerX = canvas.width / 2;
-        const centerY = canvas.height / 2;
-        
-        // Radios proporcionales al tamaño actual del contenedor
-        const radius = canvas.width * 0.30;
-        const labelRadius = canvas.width * 0.41;
+        const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        text.setAttribute('x', centerX + Math.cos(angle) * labelRadius);
+        text.setAttribute('y', centerY + Math.sin(angle) * labelRadius);
+        text.setAttribute('text-anchor', 'middle');
+        text.setAttribute('dominant-baseline', 'central');
+        text.setAttribute('font-size', '8.5');
+        text.setAttribute('font-weight', '500');
+        text.setAttribute('font-family', 'Orbitron');
+        text.setAttribute('opacity', '0.75');
+        text.setAttribute('fill', specialIndices.includes(i) ? '#f87171' : (blueIndices.includes(i) ? '#60a5fa' : '#94a3b8'));
+        text.textContent = FACTORES_VIENTO[i];
+        nodesGroup.appendChild(text);
+    }
 
-        // Anillo principal
-        ctx.beginPath();
-        ctx.arc(centerX, centerY, radius, 0, 2 * Math.PI);
-        ctx.strokeStyle = '#38bdf8';
-        ctx.lineWidth = Math.max(3, canvas.width * 0.015);
-        ctx.stroke();
+    // 5. Interacción táctil / mouse en el reloj
+    function handleTouch(e) {
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        const pt = svg.createSVGPoint();
+        pt.x = clientX;
+        pt.y = clientY;
+        const svgP = pt.matrixTransform(svg.getScreenCTM().inverse());
+        const dx = svgP.x - centerX, dy = svgP.y - centerY;
 
-        // 12 marcas radiales estilo reloj
-        for (let i = 0; i < 12; i++) {
-            const clockAngle = (i * 30) * Math.PI / 180;
-            const x1 = centerX + (radius - (canvas.width * 0.04)) * Math.cos(clockAngle);
-            const y1 = centerY + (radius - (canvas.width * 0.04)) * Math.sin(clockAngle);
-            const x2 = centerX + radius * Math.cos(clockAngle);
-            const y2 = centerY + radius * Math.sin(clockAngle);
+        let angle = Math.atan2(dy, dx);
+        let normalizedAngle = -Math.PI / 2 - angle;
+        while (normalizedAngle < 0) normalizedAngle += 2 * Math.PI;
+        selectedIndex = Math.round((normalizedAngle / (2 * Math.PI)) * numCheckboxes) % numCheckboxes;
 
-            ctx.beginPath();
-            ctx.moveTo(x1, y1);
-            ctx.lineTo(x2, y2);
-            ctx.strokeStyle = '#22c55e';
-            ctx.lineWidth = Math.max(2, canvas.width * 0.01);
-            ctx.stroke();
+        windArrow.setAttribute('x2', centerX + (radius - 18) * Math.cos(angle));
+        windArrow.setAttribute('y2', centerY + (radius - 18) * Math.sin(angle));
+        windArrow.style.display = 'block';
+        windCenter.style.display = 'block';
+
+        for (let i = 0; i < numCheckboxes; i++) {
+            const node = document.getElementById(`node-${i}`);
+            node.setAttribute('r', i === selectedIndex ? '10' : '6.5');
+            node.setAttribute('fill', i === selectedIndex ? '#facc15' : (specialIndices.includes(i) ? '#ef4444' : (blueIndices.includes(i) ? '#3b82f6' : '#ffffff')));
         }
-
-        // 32 puntos y etiquetas numéricas proporcionales
-        const fontSize = Math.max(9, Math.round(canvas.width * 0.035));
-        for (let i = 0; i < 32; i++) {
-            const angle = -Math.PI / 2 - (i / numCheckboxes) * 2 * Math.PI;
-            const xCheck = centerX + Math.cos(angle) * radius;
-            const yCheck = centerY + Math.sin(angle) * radius;
-
-            ctx.beginPath();
-            ctx.arc(xCheck, yCheck, i === selectedIndex ? canvas.width * 0.022 : canvas.width * 0.012, 0, 2 * Math.PI);
-            ctx.fillStyle = i === selectedIndex ? '#facc15' : (specialIndices.includes(i) ? '#ef4444' : (blueIndices.includes(i) ? '#3b82f6' : '#ffffff'));
-            ctx.fill();
-
-            const xLabel = centerX + Math.cos(angle) * labelRadius;
-            const yLabel = centerY + Math.sin(angle) * labelRadius;
-
-            ctx.font = i === selectedIndex ? `bold ${fontSize + 1}px Orbitron` : `${fontSize}px Orbitron`;
-            ctx.fillStyle = specialIndices.includes(i) ? '#ef4444' : (blueIndices.includes(i) ? '#3b82f6' : '#e2e8f0');
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText(checkboxValues[i], xLabel, yLabel);
-        }
-
-        // Flecha del viento seleccionado
-        if (selectedIndex !== -1) {
-            ctx.beginPath();
-            ctx.moveTo(centerX, centerY);
-            ctx.lineTo(centerX + (radius - 10) * Math.cos(currentAngle), centerY + (radius - 10) * Math.sin(currentAngle));
-            ctx.strokeStyle = '#facc15';
-            ctx.lineWidth = Math.max(3, canvas.width * 0.012);
-            ctx.stroke();
-
-            ctx.beginPath();
-            ctx.arc(centerX, centerY, canvas.width * 0.02, 0, 2 * Math.PI);
-            ctx.fillStyle = '#facc15';
-            ctx.fill();
-        }
-
         calculateResult();
     }
 
-    function handleTouch(e) {
-        const rect = canvas.getBoundingClientRect();
-        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-
-        const centerX = canvas.width / 2;
-        const centerY = canvas.height / 2;
-
-        const scale = canvas.width / rect.width;
-
-        const dx = (clientX - rect.left) * scale - centerX;
-        const dy = (clientY - rect.top) * scale - centerY;
-
-        let angle = Math.atan2(dy, dx);
-        currentAngle = angle;
-
-        let normalizedAngle = -Math.PI / 2 - angle;
-        while (normalizedAngle < 0) normalizedAngle += 2 * Math.PI;
-
-        selectedIndex = Math.round((normalizedAngle / (2 * Math.PI)) * numCheckboxes) % numCheckboxes;
-        drawHUD();
-    }
-
     let isDragging = false;
-    canvas.addEventListener('mousedown', (e) => { isDragging = true; handleTouch(e); });
-    canvas.addEventListener('mousemove', (e) => { if (isDragging) handleTouch(e); });
-    canvas.addEventListener('mouseup', () => { isDragging = false; });
-    canvas.addEventListener('touchstart', (e) => { isDragging = true; handleTouch(e); }, { passive: true });
-    canvas.addEventListener('touchmove', (e) => { if (isDragging) handleTouch(e); }, { passive: true });
-    canvas.addEventListener('touchend', () => { isDragging = false; });
+    svg.addEventListener('mousedown', (e) => { isDragging = true; handleTouch(e); });
+    svg.addEventListener('mousemove', (e) => { if (isDragging) handleTouch(e); });
+    svg.addEventListener('mouseup', () => { isDragging = false; });
+    svg.addEventListener('touchstart', (e) => { isDragging = true; handleTouch(e); }, { passive: true });
+    svg.addEventListener('touchmove', (e) => { if (isDragging) handleTouch(e); }, { passive: true });
+    svg.addEventListener('touchend', () => { isDragging = false; });
 
-    // 4. CÁLCULO EN TIEMPO REAL
+    // 6. Cálculo de Ángulo + Fuerza Estática + Automática
     function calculateResult() {
         const vientoValue = parseFloat(vientoInput.value);
         const distValue = parseInt(distanciaInput.value);
+        const carroActual = GRUPOS_CARROS.find(c => c.id === carGroupSelect.value) || GRUPOS_CARROS[0];
+        const carOffset = carroActual.offset70;
+        const decrementGroup = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18];
+
+        let isContra = null;
 
         if (selectedIndex !== -1 && !isNaN(vientoValue) && vientoInput.value.trim() !== '') {
             const checkboxNum = selectedIndex + 1;
-            const checkboxValue = checkboxValues[selectedIndex];
-            let angleResult = checkboxValue * vientoValue;
+            const checkboxValue = FACTORES_VIENTO[selectedIndex];
+            const effect = checkboxValue * vientoValue;
 
-            const decrementGroup = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18];
-            if (decrementGroup.includes(checkboxNum)) {
-                angleResult = 70 - angleResult;
-            } else {
-                angleResult = angleResult + 70;
-            }
+            isContra = decrementGroup.includes(checkboxNum);
+            const angleResult = isContra ? (70 - effect) : (70 + effect);
             document.getElementById('dispAngle').innerText = `${angleResult.toFixed(1)}°`;
         } else {
             document.getElementById('dispAngle').innerText = '--°';
         }
 
-        if (!isNaN(distValue) && distValue > 0) {
-            const power = tablaRegla20[distValue] || '--';
-            document.getElementById('dispPower').innerText = power;
+        const rowContra = document.getElementById('rowVientoContra');
+        const rowFavor = document.getElementById('rowVientoFavor');
+        rowContra.classList.remove('active-wind');
+        rowFavor.classList.remove('active-wind');
+
+        if (!isNaN(distValue) && distValue > 0 && TABLA_REGLA_20[distValue]) {
+            const basePower = TABLA_REGLA_20[distValue];
+            const staticPower = Math.max(0.1, basePower + carOffset);
+            let autoPower = staticPower;
+
+            if (!isNaN(vientoValue) && vientoValue > 15 && isContra !== null) {
+                if (isContra) {
+                    autoPower = staticPower + 0.10;
+                    rowContra.classList.add('active-wind');
+                } else {
+                    autoPower = Math.max(0, staticPower - 0.08);
+                    rowFavor.classList.add('active-wind');
+                }
+            }
+
+            document.getElementById('dispStaticPower').innerText = staticPower.toFixed(2);
+            document.getElementById('dispAutoPower').innerText = autoPower.toFixed(2);
+
+            document.getElementById('valSubida').innerText = (autoPower + 0.15).toFixed(2);
+            document.getElementById('valBajada').innerText = Math.max(0, autoPower - 0.10).toFixed(2);
+            document.getElementById('valVientoContra').innerText = (staticPower + 0.10).toFixed(2);
+            document.getElementById('valVientoFavor').innerText = Math.max(0, staticPower - 0.08).toFixed(2);
         } else {
-            document.getElementById('dispPower').innerText = '--';
+            document.getElementById('dispStaticPower').innerText = '--';
+            document.getElementById('dispAutoPower').innerText = '--';
+            document.getElementById('valSubida').innerText = '--';
+            document.getElementById('valBajada').innerText = '--';
+            document.getElementById('valVientoContra').innerText = '--';
+            document.getElementById('valVientoFavor').innerText = '--';
         }
     }
 
     vientoInput.addEventListener('input', calculateResult);
     distanciaInput.addEventListener('input', calculateResult);
-
+    carGroupSelect.addEventListener('change', calculateResult);
     resetButton.addEventListener('click', () => {
         selectedIndex = -1;
         vientoInput.value = '';
         distanciaInput.value = '';
-        drawHUD();
+        windArrow.style.display = 'none';
+        windCenter.style.display = 'none';
+        for (let i = 0; i < numCheckboxes; i++) {
+            document.getElementById(`node-${i}`).setAttribute('r', '6.5');
+        }
+        calculateResult();
     });
-
-    window.addEventListener('resize', resizeCanvas);
-    resizeCanvas();
 });
