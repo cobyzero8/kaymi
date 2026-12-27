@@ -233,4 +233,19 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         calculateResult();
     });
+
+    // 7. Botones rápidos - y + para no abrir el teclado en el cel
+    document.querySelectorAll('.step-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const input = document.getElementById(btn.dataset.target);
+            const step = parseInt(btn.dataset.step, 10);
+            const min = parseInt(input.min, 10);
+            const max = parseInt(input.max, 10);
+            const defaultVal = parseInt(input.placeholder, 10) || 0;
+            const current = input.value === '' ? defaultVal : parseInt(input.value, 10);
+            const next = Math.min(max, Math.max(min, current + step));
+            input.value = next;
+            calculateResult();
+        });
+    });
 });
