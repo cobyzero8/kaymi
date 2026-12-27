@@ -1,7 +1,7 @@
 import tkinter as tk
 
 root = tk.Tk()
-root.title("Regla Dual PRO + Fuerzas Grub")
+root.title("Regla Dual PRO + Todas las Fuerzas Grub")
 root.overrideredirect(True)                   # Sin bordes ni encabezado
 root.attributes("-topmost", True)             # Encima de ventanas normales
 root.attributes("-transparentcolor", "black") # Fondo negro 100% invisible
@@ -9,7 +9,7 @@ root.config(bg="black")
 
 state = {
     "w": 1160,
-    "h": 150,
+    "h": 155,
     "locked": False,
     "x": 80,
     "y": 250
@@ -20,12 +20,19 @@ root.geometry(f"{state['w']}x{state['h']}+{state['x']}+{state['y']}")
 canvas = tk.Canvas(root, width=state["w"], height=state["h"], bg="black", highlightthickness=0)
 canvas.pack(fill="both", expand=True)
 
-# 4 anclajes calibrados para Grub Bala 2 (viento 0, ángulo 70°)
+# Todas las fuerzas calibradas para Grub Bala 2 (viento 0, ángulo 70°)
 FUERZAS_GRUB = {
-    5:  "1.7",
-    10: "2.2",
-    15: "2.6",
-    20: "3.1"
+    1: "1.3",  2: "1.4",  3: "1.5",  4: "1.6",  5: "1.7",
+    6: "1.8",  7: "1.9",  8: "2.0",  9: "2.1", 10: "2.2",
+    11: "2.3", 12: "2.4", 13: "2.5", 14: "2.5", 15: "2.6",
+    16: "2.7", 17: "2.8", 18: "2.9", 19: "3.0", 20: "3.1"
+}
+
+ANCLAJES = {
+    5: "1/4",
+    10: "1/2",
+    15: "3/4",
+    20: "SD"
 }
 
 def dibujar():
@@ -59,7 +66,7 @@ def dibujar():
 
         canvas.create_line(x, 0, x, h, fill=color, width=lw)
 
-    # 2. Dibujar los números arriba (0 -> 20) y abajo (20 -> 0) con fondo oscuro para que la línea no los tache
+    # 2. Dibujar los números arriba (0 -> 20) y abajo (20 -> 0)
     for i in range(21):
         x = pad + (i / 20.0) * usable
         canvas.create_rectangle(x - 11, 5, x + 11, 25, fill="#0a0a0a", outline="")
@@ -68,13 +75,21 @@ def dibujar():
         canvas.create_rectangle(x - 11, h - 25, x + 11, h - 5, fill="#0a0a0a", outline="")
         canvas.create_text(x, h - 15, text=str(20 - i), fill="#7dd3fc", font=("Arial", 10, "bold"))
 
-    # 3. Etiquetas de fracción + los 4 números de fuerza de Grub dentro de un recuadro nítido
-    for pos, lbl in [(5, "1/4"), (10, "1/2"), (15, "3/4"), (20, "SD")]:
-        x = pad + (pos / 20.0) * usable
-        borde = "#facc15" if pos in (10, 20) else "#38bdf8"
-        canvas.create_rectangle(x - 30, h / 2 - 28, x + 30, h / 2 + 28, fill="#0a0a0a", outline=borde, width=2)
-        canvas.create_text(x, h / 2 - 12, text=lbl, fill="#facc15", font=("Arial", 10, "bold"))
-        canvas.create_text(x, h / 2 + 12, text=f"P:{FUERZAS_GRUB[pos]}", fill="#4ade80", font=("Arial", 12, "bold"))
+    # 3. Dibujar las fuerzas del 1 al 20 en el centro
+    for i in range(1, 21):
+        x = pad + (i / 20.0) * usable
+        fuerza = FUERZAS_GRUB[i]
+
+        if i in ANCLAJES:
+            # Recuadro destacado para los 4 anclajes principales (5, 10, 15, 20)
+            borde = "#facc15" if i in (10, 20) else "#38bdf8"
+            canvas.create_rectangle(x - 28, h / 2 - 28, x + 28, h / 2 + 28, fill="#0a0a0a", outline=borde, width=2)
+            canvas.create_text(x, h / 2 - 12, text=ANCLAJES[i], fill="#facc15", font=("Arial", 10, "bold"))
+            canvas.create_text(x, h / 2 + 12, text=f"P:{fuerza}", fill="#4ade80", font=("Arial", 12, "bold"))
+        else:
+            # Recuadro compacto y limpio para los números intermedios
+            canvas.create_rectangle(x - 16, h / 2 - 12, x + 16, h / 2 + 12, fill="#0a0a0a", outline="#334155", width=1)
+            canvas.create_text(x, h / 2, text=fuerza, fill="#e2e8f0", font=("Arial", 9, "bold"))
 
 def aplicar_tamano(nuevo_w, nuevo_h=None):
     if state["locked"]:
