@@ -151,7 +151,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const distValue = parseInt(distanciaInput.value);
         const carroActual = GRUPOS_CARROS.find(c => c.id === carGroupSelect.value) || GRUPOS_CARROS[0];
         const carOffset = carroActual.offset70;
-        const decrementGroup = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18];
+        // Corregido: solo la mitad izquierda (roja = CONTRA) resta
+        const decrementGroup = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
 
         let isContra = null;
 
