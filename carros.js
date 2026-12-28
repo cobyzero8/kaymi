@@ -1,4 +1,16 @@
-// Tabla base actual (Grub Bala 2 - Calibrado y respaldo general)
+// Tabla propia de Grub (Bala 2 - Calibrado) sin offset extra
+const TABLA_GRUB_70 = {
+    1: 0.68, 2: 0.95, 3: 1.17, 4: 1.32, 5: 1.70,
+    6: 1.80, 7: 1.90, 8: 2.00, 9: 2.11, 10: 2.22,
+    11: 2.30, 12: 2.38, 13: 2.45, 14: 2.53, 15: 2.60,
+    16: 2.70, 17: 2.80, 18: 2.90, 19: 3.00, 20: 3.10,
+    21: 3.17, 22: 3.24, 23: 3.31, 24: 3.38, 25: 3.45,
+    26: 3.52, 27: 3.58, 28: 3.64, 29: 3.70, 30: 3.76,
+    31: 3.82, 32: 3.88, 33: 3.94, 34: 4.00, 35: 4.00,
+    36: 4.00, 37: 4.00, 38: 4.00, 39: 4.00, 40: 4.00
+};
+
+// Tabla base general (Turtle / Armor / A.Sate y respaldo para los demás carros)
 const TABLA_REGLA_20 = {
     1: 0.68, 2: 0.95, 3: 1.17, 4: 1.32, 5: 1.51,
     6: 1.66, 7: 1.79, 8: 1.91, 9: 2.03, 10: 2.15,
@@ -44,8 +56,8 @@ const GRUPOS_CARROS = [
     {
         id: 'grub',
         nombre: 'Grub (Bala 2 - Calibrado)',
-        offset70: 0.33,
-        tabla: TABLA_REGLA_20
+        offset70: 0.00,
+        tabla: TABLA_GRUB_70
     },
     {
         id: 'boomer',
