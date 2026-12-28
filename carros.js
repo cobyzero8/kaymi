@@ -43,11 +43,11 @@ const TABLA_NAK_70 = {
     30: 4.06
 };
 
-// Factores del reloj de viento (32 nodos)
+// Factores del reloj de viento (32 nodos) - Nodos 17, 18 y 19 ajustados
 const FACTORES_VIENTO = [
     0.2, 0.1, 0.1, 0.18, 0.28, 0.45, 0.5, 0.6,
     0.67, 0.65, 0.6, 0.6, 0.6, 0.55, 0.5, 0.25,
-    0.2, 0.15, 0.15, 0.15, 0.25, 0.35, 0.5, 0.6,
+    0.2, 0.22, 0.25, 0.25, 0.25, 0.35, 0.5, 0.6,
     0.68, 0.7, 0.7, 0.7, 0.68, 0.6, 0.5, 0.35
 ];
 
