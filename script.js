@@ -158,12 +158,13 @@ document.addEventListener('DOMContentLoaded', () => {
     svg.addEventListener('touchmove', (e) => { if (isDragging) handleTouch(e); }, { passive: true });
     svg.addEventListener('touchend', () => { isDragging = false; });
 
-    // 6. Cálculo de Ángulo + Fuerza Estática + Automática
+    // 6. Cálculo de Ángulo + Fuerza Estática + Automática (usando la tabla propia de cada carro)
     function calculateResult() {
         const vientoValue = parseFloat(vientoInput.value);
         const distValue = parseInt(distanciaInput.value);
         const carroActual = GRUPOS_CARROS.find(c => c.id === carGroupSelect.value) || GRUPOS_CARROS[0];
         const carOffset = carroActual.offset70;
+        const tablaActual = carroActual.tabla || TABLA_REGLA_20;
         const decrementGroup = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
 
         let isContra = null;
@@ -185,8 +186,8 @@ document.addEventListener('DOMContentLoaded', () => {
         rowContra.classList.remove('active-wind');
         rowFavor.classList.remove('active-wind');
 
-        if (!isNaN(distValue) && distValue > 0 && TABLA_REGLA_20[distValue]) {
-            const basePower = TABLA_REGLA_20[distValue];
+        if (!isNaN(distValue) && distValue > 0 && tablaActual[distValue]) {
+            const basePower = tablaActual[distValue];
             const staticPower = Math.max(0.1, basePower + carOffset);
             let autoPower = staticPower;
 
