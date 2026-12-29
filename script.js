@@ -158,7 +158,7 @@ document.addEventListener('DOMContentLoaded', () => {
     svg.addEventListener('touchmove', (e) => { if (isDragging) handleTouch(e); }, { passive: true });
     svg.addEventListener('touchend', () => { isDragging = false; });
 
-    // 6. Cálculo de Ángulo + Fuerza Estática + Automática (con ajuste proporcional e inclinación del viento)
+    // 6. Cálculo de Ángulo + Fuerza Estática + Automática (con excepción >80° a favor)
     function calculateResult() {
         const vientoValue = parseFloat(vientoInput.value);
         const distValue = parseInt(distanciaInput.value);
@@ -168,6 +168,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const decrementGroup = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
 
         let isContra = null;
+        let angleResult = null;
 
         if (selectedIndex !== -1 && !isNaN(vientoValue) && vientoInput.value.trim() !== '') {
             const checkboxNum = selectedIndex + 1;
@@ -175,7 +176,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const effect = checkboxValue * vientoValue;
 
             isContra = decrementGroup.includes(checkboxNum);
-            const angleResult = isContra ? (70 - effect) : (70 + effect);
+            angleResult = isContra ? (70 - effect) : (70 + effect);
             document.getElementById('dispAngle').innerText = `${angleResult.toFixed(1)}°`;
         } else {
             document.getElementById('dispAngle').innerText = '--°';
@@ -193,7 +194,8 @@ document.addEventListener('DOMContentLoaded', () => {
             const extraWind = (!isNaN(vientoValue) && vientoValue > 15) ? (vientoValue - 15) : 0;
             const windFactor = (selectedIndex !== -1) ? FACTORES_VIENTO[selectedIndex] : 0;
             const windPowerAdjContra = extraWind > 0 ? (0.10 + extraWind * 0.02) * windFactor : 0;
-            const windPowerAdjFavor = extraWind > 0 ? (0.08 + extraWind * 0.02) * windFactor : 0;
+            const isHighAngleFavor = (angleResult !== null && angleResult > 80);
+            const windPowerAdjFavor = (extraWind > 0 && !isHighAngleFavor) ? (0.08 + extraWind * 0.02) * windFactor : 0;
 
             if (!isNaN(vientoValue) && vientoValue > 15 && isContra !== null) {
                 if (isContra) {
