@@ -158,7 +158,7 @@ document.addEventListener('DOMContentLoaded', () => {
     svg.addEventListener('touchmove', (e) => { if (isDragging) handleTouch(e); }, { passive: true });
     svg.addEventListener('touchend', () => { isDragging = false; });
 
-    // 6. Cálculo de Ángulo + Fuerza Estática + Automática (con ajuste proporcional en viento >15)
+    // 6. Cálculo de Ángulo + Fuerza Estática + Automática (con ajuste proporcional e inclinación del viento)
     function calculateResult() {
         const vientoValue = parseFloat(vientoInput.value);
         const distValue = parseInt(distanciaInput.value);
@@ -191,13 +191,16 @@ document.addEventListener('DOMContentLoaded', () => {
             const staticPower = Math.max(0.1, basePower + carOffset);
             let autoPower = staticPower;
             const extraWind = (!isNaN(vientoValue) && vientoValue > 15) ? (vientoValue - 15) : 0;
+            const windFactor = (selectedIndex !== -1) ? FACTORES_VIENTO[selectedIndex] : 0;
+            const windPowerAdjContra = extraWind > 0 ? (0.10 + extraWind * 0.02) * windFactor : 0;
+            const windPowerAdjFavor = extraWind > 0 ? (0.08 + extraWind * 0.02) * windFactor : 0;
 
             if (!isNaN(vientoValue) && vientoValue > 15 && isContra !== null) {
                 if (isContra) {
-                    autoPower = staticPower + (0.10 + extraWind * 0.02);
+                    autoPower = staticPower + windPowerAdjContra;
                     rowContra.classList.add('active-wind');
                 } else {
-                    autoPower = Math.max(0, staticPower - (0.08 + extraWind * 0.02));
+                    autoPower = Math.max(0, staticPower - windPowerAdjFavor);
                     rowFavor.classList.add('active-wind');
                 }
             }
@@ -207,8 +210,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
             document.getElementById('valSubida').innerText = (autoPower + 0.15).toFixed(2);
             document.getElementById('valBajada').innerText = Math.max(0, autoPower - 0.10).toFixed(2);
-            document.getElementById('valVientoContra').innerText = (staticPower + (0.10 + extraWind * 0.02)).toFixed(2);
-            document.getElementById('valVientoFavor').innerText = Math.max(0, staticPower - (0.08 + extraWind * 0.02)).toFixed(2);
+            document.getElementById('valVientoContra').innerText = (staticPower + windPowerAdjContra).toFixed(2);
+            document.getElementById('valVientoFavor').innerText = Math.max(0, staticPower - windPowerAdjFavor).toFixed(2);
         } else {
             document.getElementById('dispStaticPower').innerText = '--';
             document.getElementById('dispAutoPower').innerText = '--';
