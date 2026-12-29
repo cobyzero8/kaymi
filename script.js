@@ -158,7 +158,7 @@ document.addEventListener('DOMContentLoaded', () => {
     svg.addEventListener('touchmove', (e) => { if (isDragging) handleTouch(e); }, { passive: true });
     svg.addEventListener('touchend', () => { isDragging = false; });
 
-    // 6. Cálculo de Ángulo + Fuerza Estática + Automática (con excepción >80° a favor)
+    // 6. Cálculo de Ángulo + Fuerza Estática + Automática (>80° favor y viento hacia abajo 5-7)
     function calculateResult() {
         const vientoValue = parseFloat(vientoInput.value);
         const distValue = parseInt(distanciaInput.value);
@@ -166,6 +166,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const carOffset = carroActual.offset70;
         const tablaActual = carroActual.tabla || TABLA_REGLA_20;
         const decrementGroup = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
+        // Bolitas de viento fuerte hacia abajo (alrededor de las 5, 6 y 7 del reloj)
+        const downwardIndices = [13, 14, 15, 16, 17, 18, 19];
 
         let isContra = null;
         let angleResult = null;
@@ -193,11 +195,17 @@ document.addEventListener('DOMContentLoaded', () => {
             let autoPower = staticPower;
             const extraWind = (!isNaN(vientoValue) && vientoValue > 15) ? (vientoValue - 15) : 0;
             const windFactor = (selectedIndex !== -1) ? FACTORES_VIENTO[selectedIndex] : 0;
+            const isDownwardWind = (selectedIndex !== -1 && downwardIndices.includes(selectedIndex));
             const windPowerAdjContra = extraWind > 0 ? (0.10 + extraWind * 0.02) * windFactor : 0;
             const isHighAngleFavor = (angleResult !== null && angleResult > 80);
-            const windPowerAdjFavor = (extraWind > 0 && !isHighAngleFavor) ? (0.08 + extraWind * 0.02) * windFactor : 0;
+            const windPowerAdjFavor = (extraWind > 0 && !isHighAngleFavor && !isDownwardWind) ? (0.08 + extraWind * 0.02) * windFactor : 0;
 
-            if (!isNaN(vientoValue) && vientoValue > 15 && isContra !== null) {
+            if (!isNaN(vientoValue) && !isNaN(distValue) && isDownwardWind && vientoValue >= 10) {
+                // Viento hacia abajo aplasta la bala: en vez de restar, suma fuerza extra
+                const downBonus = (vientoValue - 8) * 0.025;
+                autoPower = Math.min(4.0, staticPower + downBonus);
+                rowContra.classList.add('active-wind');
+            } else if (!isNaN(vientoValue) && vientoValue > 15 && isContra !== null) {
                 if (isContra) {
                     autoPower = staticPower + windPowerAdjContra;
                     rowContra.classList.add('active-wind');
